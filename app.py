@@ -3,6 +3,8 @@ import os
 from dotenv import load_dotenv
 from flask import Flask, jsonify, render_template
 
+from db import init_db
+
 load_dotenv()
 
 app = Flask(__name__)
@@ -13,7 +15,8 @@ if not app.config["SECRET_KEY"]:
 
 ORS_API_KEY = os.getenv("ORS_API_KEY")
 AI_API_KEY = os.getenv("AI_API_KEY")
-DATABASE_PATH = os.getenv("DATABASE_PATH", "routes.db")
+
+init_db()
 
 
 @app.route("/")
