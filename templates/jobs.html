@@ -16,6 +16,7 @@
             <th>Service</th>
             <th>Quote</th>
             <th>Est. time</th>
+            <th>Location</th>
             <th>Status</th>
           </tr>
         </thead>
@@ -31,6 +32,15 @@
               </td>
               <td>${{ '%.2f'|format(job.quote_price) }}</td>
               <td>{{ job.duration_minutes }} min</td>
+              <td>
+                {% if job.latitude is not none %}
+                  <span class="badge">Located</span>
+                {% else %}
+                  <form method="post" action="{{ url_for('locate_job', job_id=job.id) }}">
+                    <button type="submit" class="button button-small button-secondary">Find location</button>
+                  </form>
+                {% endif %}
+              </td>
               <td>
                 <form method="post" action="{{ url_for('update_status', job_id=job.id) }}" class="status-form">
                   <select name="status" aria-label="Status">

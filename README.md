@@ -22,3 +22,4 @@ Edit `.env` with real values before running.
 | ORS_API_KEY | OpenRouteService API key |
 | AI_API_KEY | AI service key |
 | DATABASE_PATH | SQLite file location |
+| HOME_BASE_LAT / HOME_BASE_LON | Business location, used to favor nearby address matches |

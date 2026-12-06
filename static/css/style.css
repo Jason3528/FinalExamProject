@@ -259,6 +259,20 @@ th {
   padding: 0.3rem 0.4rem;
 }
 
+td:first-child {
+  white-space: nowrap;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: var(--success-bg);
+  color: var(--primary-dark);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
 @media (max-width: 760px) {
   .job-layout {
     grid-template-columns: 1fr;
@@ -271,8 +285,4 @@ th {
   .quote-panel {
     position: static;
   }
-}
-
-td:first-child {
-  white-space: nowrap;
 }

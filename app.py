@@ -7,6 +7,7 @@ from dotenv import load_dotenv
 from flask import Flask, flash, jsonify, redirect, render_template, request, url_for
 
 from db import get_db, init_db
+from geocoding import GeocodingError, geocode_address
 from pricing import ADDONS, SERVICE_TYPES, calculate_quote
 
 load_dotenv()
@@ -97,6 +98,17 @@ def validate_job_form(form):
     return errors, values
 
 
+def cached_coordinates(address):
+    conn = get_db()
+    row = conn.execute(
+        """SELECT latitude, longitude FROM jobs
+           WHERE lower(address) = lower(?) AND latitude IS NOT NULL LIMIT 1""",
+        (address,),
+    ).fetchone()
+    conn.close()
+    return (row["latitude"], row["longitude"]) if row else None
+
+
 @app.route("/")
 def index():
     return render_template("index.html")
@@ -135,6 +147,23 @@ def new_job():
         values["service_type"], values["lawn_sqft"], values["addons"], values["overgrown"]
     )
 
+    latitude = longitude = label = None
+    warning = None
+    cached = cached_coordinates(values["address"])
+    if cached:
+        latitude, longitude = cached
+    else:
+        try:
+            location = geocode_address(values["address"])
+            latitude = location["latitude"]
+            longitude = location["longitude"]
+            label = location["label"]
+        except GeocodingError as err:
+            if err.kind == "not_found":
+                context.update(errors={"address": err.message}, values=values)
+                return render_template("new_job.html", **context), 400
+            warning = err.message
+
     conn = get_db()
     try:
         customer = conn.execute(
@@ -151,13 +180,16 @@ def new_job():
             customer_id = cursor.lastrowid
 
         conn.execute(
-            """INSERT INTO jobs (customer_id, service_type, address, lawn_sqft, addons,
-                                 overgrown, duration_minutes, quote_price, scheduled_date)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            """INSERT INTO jobs (customer_id, service_type, address, latitude, longitude,
+                                 lawn_sqft, addons, overgrown, duration_minutes,
+                                 quote_price, scheduled_date)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             (
                 customer_id,
                 values["service_type"],
                 values["address"],
+                latitude,
+                longitude,
                 values["lawn_sqft"],
                 ",".join(values["addons"]),
                 int(values["overgrown"]),
@@ -168,6 +200,7 @@ def new_job():
         )
         conn.commit()
     except sqlite3.Error:
+        app.logger.exception("Failed to save job")
         conn.rollback()
         flash("Something went wrong saving the job. Please try again.", "error")
         context.update(values=values)
@@ -175,7 +208,16 @@ def new_job():
     finally:
         conn.close()
 
-    flash(f"Job saved. Quote: ${result['price']:.2f}", "success")
+    message = f"Job saved. Quote: ${result['price']:.2f}."
+    if label:
+        message += f" Located at {label}."
+    flash(message, "success")
+    if warning:
+        flash(
+            f"{warning} The job was saved without a location. "
+            "Use Find location on the jobs page to try again.",
+            "error",
+        )
     return redirect(url_for("jobs"))
 
 
@@ -215,6 +257,33 @@ def update_status(job_id):
         flash("That job no longer exists.", "error")
     else:
         flash(f"Job marked {status}.", "success")
+    return redirect(url_for("jobs"))
+
+
+@app.route("/jobs/<int:job_id>/locate", methods=["POST"])
+def locate_job(job_id):
+    conn = get_db()
+    try:
+        job = conn.execute("SELECT address FROM jobs WHERE id = ?", (job_id,)).fetchone()
+        if not job:
+            flash("That job no longer exists.", "error")
+            return redirect(url_for("jobs"))
+
+        try:
+            location = geocode_address(job["address"])
+        except GeocodingError as err:
+            flash(err.message, "error")
+            return redirect(url_for("jobs"))
+
+        conn.execute(
+            "UPDATE jobs SET latitude = ?, longitude = ? WHERE id = ?",
+            (location["latitude"], location["longitude"], job_id),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+    flash(f"Located at {location['label']}.", "success")
     return redirect(url_for("jobs"))
 
 
