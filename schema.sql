@@ -1,8 +1,8 @@
 CREATE TABLE IF NOT EXISTS customers (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
-    phone TEXT,
-    email TEXT,
+    phone TEXT NOT NULL DEFAULT '',
+    email TEXT NOT NULL DEFAULT '',
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -13,7 +13,9 @@ CREATE TABLE IF NOT EXISTS jobs (
     address TEXT NOT NULL,
     latitude REAL,
     longitude REAL,
-    size REAL NOT NULL,
+    lawn_sqft REAL NOT NULL,
+    addons TEXT NOT NULL DEFAULT '',
+    overgrown INTEGER NOT NULL DEFAULT 0,
     duration_minutes INTEGER NOT NULL,
     quote_price REAL NOT NULL,
     status TEXT NOT NULL DEFAULT 'pending',

@@ -3,6 +3,10 @@
 {% block title %}Home | Route Planner{% endblock %}
 
 {% block content %}
-  <h1>Plan the day's jobs, cut the drive time</h1>
-  <p>Enter your jobs, get a priced quote for each, and see the best order to drive them.</p>
+  <h1>Quote lawn jobs and plan the day's route</h1>
+  <p>Enter a job, get a price and time estimate right away, and keep every customer's work in one place.</p>
+  <p>
+    <a class="button" href="{{ url_for('new_job') }}">Add a job</a>
+    <a class="button button-secondary" href="{{ url_for('jobs') }}">View jobs</a>
+  </p>
 {% endblock %}

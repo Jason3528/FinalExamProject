@@ -4,8 +4,12 @@
   --ink: #1c2a33;
   --muted: #5d6b73;
   --primary: #1f6f5c;
+  --primary-dark: #17564a;
   --primary-ink: #ffffff;
   --border: #d5dcda;
+  --error: #b3261e;
+  --error-bg: #fbeae9;
+  --success-bg: #e4f3ec;
   --font: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
 }
 
@@ -21,10 +25,20 @@ body {
   line-height: 1.55;
 }
 
+h1 {
+  margin-top: 0;
+}
+
+a {
+  color: var(--primary);
+}
+
 .site-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
   padding: 1rem 1.25rem;
   background: var(--primary);
   color: var(--primary-ink);
@@ -35,13 +49,17 @@ body {
   text-decoration: none;
 }
 
+.site-header nav a {
+  margin-left: 1rem;
+}
+
 .brand {
   font-weight: 700;
   font-size: 1.15rem;
 }
 
 .container {
-  max-width: 60rem;
+  max-width: 62rem;
   margin: 0 auto;
   padding: 1.5rem 1.25rem;
 }
@@ -50,4 +68,211 @@ body {
   padding: 1rem 1.25rem;
   color: var(--muted);
   text-align: center;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.65rem 1.2rem;
+  border: 0;
+  border-radius: 6px;
+  background: var(--primary);
+  color: var(--primary-ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--primary-dark);
+}
+
+.button-secondary {
+  background: var(--surface);
+  color: var(--primary);
+  border: 1px solid var(--primary);
+}
+
+.button-secondary:hover {
+  background: var(--success-bg);
+}
+
+.button-small {
+  padding: 0.35rem 0.7rem;
+  font-size: 0.9rem;
+}
+
+.flash {
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+}
+
+.flash-success {
+  background: var(--success-bg);
+}
+
+.flash-error {
+  background: var(--error-bg);
+  border-color: var(--error);
+  color: var(--error);
+}
+
+.job-layout {
+  display: grid;
+  grid-template-columns: 1fr 18rem;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+form .field {
+  margin-bottom: 1rem;
+  border: 0;
+  padding: 0;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+label,
+legend {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+
+input[type="text"],
+input[type="tel"],
+input[type="email"],
+input[type="number"],
+input[type="date"],
+select {
+  width: 100%;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+input:focus,
+select:focus,
+.button:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+input.invalid {
+  border-color: var(--error);
+}
+
+.check {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-weight: 400;
+}
+
+.field-error {
+  display: block;
+  min-height: 1.2em;
+  color: var(--error);
+  font-size: 0.9rem;
+}
+
+.quote-panel {
+  padding: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  position: sticky;
+  top: 1rem;
+}
+
+.quote-panel h2 {
+  margin-top: 0;
+}
+
+.quote-lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.quote-lines li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.25rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.95rem;
+}
+
+.quote-total {
+  margin: 0.75rem 0 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.7rem 0.8rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  background: var(--bg);
+  font-size: 0.9rem;
+}
+
+.status-form {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.status-form select {
+  width: auto;
+  padding: 0.3rem 0.4rem;
+}
+
+@media (max-width: 760px) {
+  .job-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .field-row {
+    grid-template-columns: 1fr;
+  }
+
+  .quote-panel {
+    position: static;
+  }
+}
+
+td:first-child {
+  white-space: nowrap;
 }

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}New job | Route Planner{% endblock %}
+
+{% block content %}
+  <h1>New job</h1>
+
+  <div class="job-layout">
+    <form id="job-form" method="post" action="{{ url_for('new_job') }}" novalidate>
+      <div class="field">
+        <label for="customer_name">Customer name</label>
+        <input type="text" id="customer_name" name="customer_name" maxlength="100"
+               value="{{ values.customer_name or '' }}" required>
+        <span class="field-error" data-for="customer_name">{{ errors.customer_name }}</span>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="phone">Phone (optional)</label>
+          <input type="tel" id="phone" name="phone" value="{{ values.phone or '' }}">
+          <span class="field-error" data-for="phone">{{ errors.phone }}</span>
+        </div>
+        <div class="field">
+          <label for="email">Email (optional)</label>
+          <input type="email" id="email" name="email" value="{{ values.email or '' }}">
+          <span class="field-error" data-for="email">{{ errors.email }}</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="address">Job address</label>
+        <input type="text" id="address" name="address" maxlength="200"
+               value="{{ values.address or '' }}" required>
+        <span class="field-error" data-for="address">{{ errors.address }}</span>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="service_type">Service</label>
+          <select id="service_type" name="service_type">
+            {% for name in service_types %}
+              <option value="{{ name }}" {% if values.service_type == name %}selected{% endif %}>{{ name }}</option>
+            {% endfor %}
+          </select>
+          <span class="field-error" data-for="service_type">{{ errors.service_type }}</span>
+        </div>
+        <div class="field">
+          <label for="lawn_sqft">Lawn size (sq ft)</label>
+          <input type="number" id="lawn_sqft" name="lawn_sqft" min="500" max="200000" step="any"
+                 value="{{ values.lawn_sqft if values.lawn_sqft else '' }}" required>
+          <span class="field-error" data-for="lawn_sqft">{{ errors.lawn_sqft }}</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="scheduled_date">Scheduled date</label>
+        <input type="date" id="scheduled_date" name="scheduled_date" min="{{ today }}"
+               value="{{ values.scheduled_date or '' }}" required>
+        <span class="field-error" data-for="scheduled_date">{{ errors.scheduled_date }}</span>
+      </div>
+
+      <fieldset class="field">
+        <legend>Add-ons</legend>
+        {% for key, addon in addons.items() %}
+          <label class="check">
+            <input type="checkbox" name="addons" value="{{ key }}"
+                   {% if key in values.addons %}checked{% endif %}>
+            {{ addon.label }} (+${{ '%.0f'|format(addon.price) }})
+          </label>
+        {% endfor %}
+        <label class="check">
+          <input type="checkbox" name="overgrown" {% if values.overgrown %}checked{% endif %}>
+          Lawn is overgrown
+        </label>
+        <span class="field-error" data-for="addons">{{ errors.addons }}</span>
+      </fieldset>
+
+      <button type="submit" class="button">Save job</button>
+    </form>
+
+    <aside class="quote-panel" aria-live="polite">
+      <h2>Quote</h2>
+      <p id="quote-empty">Enter a lawn size to see the price.</p>
+      <ul id="quote-lines" class="quote-lines"></ul>
+      <p id="quote-total" class="quote-total"></p>
+      <p id="quote-time" class="muted"></p>
+    </aside>
+  </div>
+{% endblock %}

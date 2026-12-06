@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Jobs | Route Planner{% endblock %}
+
+{% block content %}
+  <h1>Jobs</h1>
+
+  {% if jobs %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Customer</th>
+            <th>Address</th>
+            <th>Service</th>
+            <th>Quote</th>
+            <th>Est. time</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for job in jobs %}
+            <tr>
+              <td>{{ job.scheduled_date }}</td>
+              <td>{{ job.customer_name }}</td>
+              <td>{{ job.address }}</td>
+              <td>
+                {{ job.service_type }}, {{ '{:,.0f}'.format(job.lawn_sqft) }} sq ft
+                {% if job.addon_labels %}<br><span class="muted">{{ job.addon_labels }}</span>{% endif %}
+              </td>
+              <td>${{ '%.2f'|format(job.quote_price) }}</td>
+              <td>{{ job.duration_minutes }} min</td>
+              <td>
+                <form method="post" action="{{ url_for('update_status', job_id=job.id) }}" class="status-form">
+                  <select name="status" aria-label="Status">
+                    {% for s in statuses %}
+                      <option value="{{ s }}" {% if job.status == s %}selected{% endif %}>{{ s }}</option>
+                    {% endfor %}
+                  </select>
+                  <button type="submit" class="button button-small">Update</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p>No jobs yet. <a href="{{ url_for('new_job') }}">Add your first job.</a></p>
+  {% endif %}
+{% endblock %}
