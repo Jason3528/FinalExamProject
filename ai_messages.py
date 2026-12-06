@@ -1,5 +1,6 @@
 import logging
 import os
+import re
 
 import requests
 
@@ -7,6 +8,11 @@ OPENAI_URL = "https://api.openai.com/v1/chat/completions"
 DEFAULT_MODEL = "gpt-5.4-nano"
 KEY_TIMEOUT_SECONDS = 10
 AI_TIMEOUT_SECONDS = 30
+
+PROMISE_PATTERN = re.compile(
+    r"\b(we'll|we will|we'd|guarantee\w*|promise\w*|ensure\w*|definitely|certainly|rest assured)\b",
+    re.IGNORECASE,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -77,30 +83,58 @@ def request_completion(key, messages):
         raise AIError("We couldn't reach the AI service.")
 
 
-def build_messages(facts):
-    system = (
-        "You write short, friendly text messages from a lawn care business to its customers. "
-        "Write 2 or 3 sentences. Use only the facts you are given and do not invent details, "
-        "prices, or promises. No emojis. Output only the message text."
-    )
-    lines = [
-        f"Customer first name: {facts['first_name']}",
-        f"Service: {facts['service_type']}",
-        f"Date: {facts['date']}",
-        f"Arrival window: {facts['window']}",
-    ]
+def join_list(items):
+    if len(items) <= 1:
+        return "".join(items)
+    if len(items) == 2:
+        return f"{items[0]} and {items[1]}"
+    return ", ".join(items[:-1]) + f", and {items[-1]}"
+
+
+def required_sentences(facts):
+    sentences = []
     if facts["addons"]:
-        lines.append(f"Extras included: {facts['addons']}")
-    lines.append("Write a message confirming the visit and the arrival window.")
+        sentences.append(f"This includes the {join_list(facts['addons'])} you requested.")
+    if facts["overgrown"]:
+        sentences.append("Because the lawn is overgrown, an additional overgrown lawn fee applies.")
+    sentences.append(f"Our estimated arrival window is {facts['window']}.")
+    return sentences
+
+
+def build_messages(facts, required, strict=False):
+    system = (
+        "You write short text messages from a lawn care business to a customer, "
+        "confirming an upcoming visit.\n"
+        "Rules:\n"
+        "1. Write 2 to 4 sentences. Plain and friendly. No emojis.\n"
+        "2. Start with a greeting using the customer's first name, then say the service "
+        "is scheduled for the given date.\n"
+        "3. Include every line under REQUIRED SENTENCES exactly as written, word for word, "
+        "in the order given.\n"
+        "4. Use only the facts provided. Add nothing else about the work, prices, results, or quality.\n"
+        "5. Never make promises or guarantees. Do not use the words 'we will', \"we'll\", "
+        "'guarantee', 'promise', 'ensure', or 'definitely'. Arrival times are estimates.\n"
+        "6. Output only the message text."
+    )
+    user = (
+        f"Customer first name: {facts['first_name']}\n"
+        f"Service: {facts['service_type']}\n"
+        f"Date: {facts['date']}\n"
+        "REQUIRED SENTENCES:\n" + "\n".join(required)
+    )
+    if strict:
+        user += (
+            "\nYour previous draft broke the rules. Copy the required sentences exactly "
+            "and avoid every banned word."
+        )
     return [
         {"role": "system", "content": system},
-        {"role": "user", "content": "\n".join(lines)},
+        {"role": "user", "content": user},
     ]
 
 
-def generate_message(facts):
+def request_text(messages):
     global _cached_key
-    messages = build_messages(facts)
 
     for attempt in (1, 2):
         if _cached_key is None:
@@ -133,3 +167,26 @@ def generate_message(facts):
     if not text:
         raise AIError("The AI service returned an empty message. Try again.")
     return text
+
+
+def draft_is_acceptable(text, required):
+    if PROMISE_PATTERN.search(text.replace("\u2019", "'")):
+        return False
+    return all(sentence in text for sentence in required)
+
+
+def fallback_message(facts, required):
+    opening = f"Hi {facts['first_name']}, your {facts['service_type']} is scheduled for {facts['date']}."
+    return " ".join([opening] + required)
+
+
+def generate_message(facts):
+    required = required_sentences(facts)
+
+    for attempt in (1, 2):
+        text = request_text(build_messages(facts, required, strict=attempt == 2))
+        if draft_is_acceptable(text, required):
+            return text
+        logger.warning("AI draft failed the wording check (attempt %s)", attempt)
+
+    return fallback_message(facts, required)

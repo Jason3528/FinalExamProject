@@ -386,7 +386,7 @@ def fetch_route_stops(conn, route_id):
         """SELECT route_stops.job_id, route_stops.stop_order,
                   route_stops.drive_minutes_from_previous,
                   jobs.address, jobs.service_type, jobs.duration_minutes,
-                  jobs.quote_price, jobs.status, jobs.scheduled_date, jobs.addons,
+                  jobs.quote_price, jobs.status, jobs.scheduled_date, jobs.addons, jobs.overgrown,
                   customers.name AS customer_name
            FROM route_stops
            JOIN jobs ON jobs.id = route_stops.job_id
@@ -579,7 +579,8 @@ def draft_message(job_id):
         "service_type": stop["service_type"].lower(),
         "date": f"{visit_day:%A, %B} {visit_day.day}",
         "window": schedule["rows"][index]["window"],
-        "addons": ", ".join(ADDONS[key]["label"].lower() for key in addon_keys),
+        "addons": [ADDONS[key]["label"].lower() for key in addon_keys],
+        "overgrown": bool(stop["overgrown"]),
     }
 
     try:
