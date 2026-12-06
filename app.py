@@ -5,7 +5,9 @@ from datetime import date, datetime
 
 from dotenv import load_dotenv
 from flask import Flask, flash, jsonify, redirect, render_template, request, url_for
+from flask_wtf.csrf import CSRFError, CSRFProtect
 
+from ai_messages import AIError, generate_message
 from db import get_db, init_db
 from geocoding import GeocodingError, geocode_address
 from pricing import ADDONS, SERVICE_TYPES, calculate_quote
@@ -20,13 +22,20 @@ from routing import (
 load_dotenv()
 
 app = Flask(__name__)
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    MAX_CONTENT_LENGTH=64 * 1024,
+)
 
 app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
 if not app.config["SECRET_KEY"]:
     raise RuntimeError("SECRET_KEY is missing. Copy .env.example to .env and set it.")
 
+csrf = CSRFProtect(app)
+
 ORS_API_KEY = os.getenv("ORS_API_KEY")
-AI_API_KEY = os.getenv("AI_API_KEY")
+CLASS_API_KEY = os.getenv("CLASS_API_KEY")
 
 JOB_STATUSES = ["pending", "completed", "cancelled"]
 ARCHIVE_STATUSES = ("completed", "cancelled")
@@ -372,6 +381,22 @@ def valid_time(text):
         return None
 
 
+def fetch_route_stops(conn, route_id):
+    return conn.execute(
+        """SELECT route_stops.job_id, route_stops.stop_order,
+                  route_stops.drive_minutes_from_previous,
+                  jobs.address, jobs.service_type, jobs.duration_minutes,
+                  jobs.quote_price, jobs.status, jobs.scheduled_date, jobs.addons,
+                  customers.name AS customer_name
+           FROM route_stops
+           JOIN jobs ON jobs.id = route_stops.job_id
+           JOIN customers ON customers.id = jobs.customer_id
+           WHERE route_stops.route_id = ?
+           ORDER BY route_stops.stop_order""",
+        (route_id,),
+    ).fetchall()
+
+
 def build_route_view(route, stops, pending_ids):
     stop_list = [dict(stop) for stop in stops]
     start_time = route["start_time"] or "08:00"
@@ -431,18 +456,7 @@ def route_planner():
 
         route_view = None
         if route:
-            stops = conn.execute(
-                """SELECT route_stops.job_id, route_stops.stop_order,
-                          route_stops.drive_minutes_from_previous,
-                          jobs.address, jobs.service_type, jobs.duration_minutes,
-                          jobs.quote_price, jobs.status, customers.name AS customer_name
-                   FROM route_stops
-                   JOIN jobs ON jobs.id = route_stops.job_id
-                   JOIN customers ON customers.id = jobs.customer_id
-                   WHERE route_stops.route_id = ?
-                   ORDER BY route_stops.stop_order""",
-                (route["id"],),
-            ).fetchall()
+            stops = fetch_route_stops(conn, route["id"])
             pending_ids = {
                 row["id"]
                 for row in conn.execute(
@@ -535,12 +549,73 @@ def plan_route_page():
     return redirect(back)
 
 
+@app.route("/jobs/<int:job_id>/message", methods=["POST"])
+def draft_message(job_id):
+    conn = get_db()
+    try:
+        route = conn.execute(
+            """SELECT routes.* FROM routes
+               JOIN route_stops ON route_stops.route_id = routes.id
+               WHERE route_stops.job_id = ? ORDER BY routes.id DESC LIMIT 1""",
+            (job_id,),
+        ).fetchone()
+        stops = [dict(s) for s in fetch_route_stops(conn, route["id"])] if route else []
+    finally:
+        conn.close()
+
+    index = next((i for i, stop in enumerate(stops) if stop["job_id"] == job_id), None)
+    if index is None:
+        return jsonify(error="Plan a route that includes this job first."), 400
+    stop = stops[index]
+    if stop["status"] != "pending":
+        return jsonify(error="Messages can only be drafted for pending jobs."), 400
+
+    schedule = build_schedule(route["start_time"] or "08:00", stops, route["total_drive_minutes"])
+    visit_day = date.fromisoformat(stop["scheduled_date"])
+    addon_keys = [key for key in stop["addons"].split(",") if key in ADDONS]
+
+    facts = {
+        "first_name": (stop["customer_name"].split() or ["there"])[0][:30],
+        "service_type": stop["service_type"].lower(),
+        "date": f"{visit_day:%A, %B} {visit_day.day}",
+        "window": schedule["rows"][index]["window"],
+        "addons": ", ".join(ADDONS[key]["label"].lower() for key in addon_keys),
+    }
+
+    try:
+        message = generate_message(facts)
+    except AIError as err:
+        return jsonify(error=err.message), 503
+    return jsonify(message=message)
+
+
 @app.route("/health")
 def health():
     return jsonify(
         status="ok",
         ors_key_loaded=bool(ORS_API_KEY),
-        ai_key_loaded=bool(AI_API_KEY),
+        ai_key_loaded=bool(CLASS_API_KEY),
+    )
+
+
+@app.after_request
+def set_security_headers(response):
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "same-origin"
+    if not app.debug:
+        response.headers["Content-Security-Policy"] = "default-src 'self'; frame-ancestors 'none'"
+    return response
+
+
+@app.errorhandler(CSRFError)
+def csrf_error(error):
+    return (
+        render_template(
+            "error.html",
+            message="That form expired or was not valid. Go back, refresh the page, and try again.",
+        ),
+        400,
     )
 
 
@@ -555,4 +630,4 @@ def server_error(error):
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=os.getenv("FLASK_DEBUG") == "1")

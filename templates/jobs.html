@@ -10,6 +10,7 @@
 
   {% macro status_form(job) %}
     <form method="post" action="{{ url_for('update_status', job_id=job.id) }}" class="status-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <select name="status" aria-label="Status">
         {% for s in statuses %}
           <option value="{{ s }}" {% if job.status == s %}selected{% endif %}>{{ s }}</option>
@@ -52,6 +53,7 @@
                   <span class="badge">Located</span>
                 {% else %}
                   <form method="post" action="{{ url_for('locate_job', job_id=job.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button type="submit" class="button button-small button-secondary">Find location</button>
                   </form>
                 {% endif %}
@@ -73,6 +75,7 @@
       {% if cancelled_count %}
         <form method="post" action="{{ url_for('delete_cancelled') }}" class="archive-actions"
               data-confirm="Delete all {{ cancelled_count }} cancelled job(s)? This can't be undone.">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button type="submit" class="button button-small button-danger">
             Delete all cancelled ({{ cancelled_count }})
           </button>
@@ -104,6 +107,7 @@
                 <td>
                   <form method="post" action="{{ url_for('delete_job', job_id=job.id) }}"
                         data-confirm="Delete this job for {{ job.customer_name }}? This can't be undone.">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button type="submit" class="button button-small button-danger">Delete</button>
                   </form>
                 </td>

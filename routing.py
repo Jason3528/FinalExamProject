@@ -7,6 +7,7 @@ import requests
 MATRIX_URL = "https://api.heigit.org/openrouteservice/v2/matrix/driving-car"
 TIMEOUT_SECONDS = 15
 EXACT_LIMIT = 8
+WINDOW_MINUTES = 30
 
 logger = logging.getLogger(__name__)
 
@@ -203,7 +204,14 @@ def build_schedule(start_time, stops, total_drive_minutes):
         driven += drive
         arrive = clock
         clock += stop["duration_minutes"]
-        rows.append({"arrive": format_clock(arrive), "depart": format_clock(clock), "drive": round(drive)})
+        rows.append(
+            {
+                "arrive": format_clock(arrive),
+                "depart": format_clock(clock),
+                "drive": round(drive),
+                "window": f"{format_clock(arrive)} to {format_clock(arrive + WINDOW_MINUTES)}",
+            }
+        )
     return_drive = max(total_drive_minutes - driven, 0)
     return {
         "start": format_clock(start),

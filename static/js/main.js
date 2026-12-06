@@ -110,3 +110,66 @@ if (form) {
 
   if (form.elements.lawn_sqft.value) updateQuote();
 }
+
+const draftButtons = document.querySelectorAll(".draft-message");
+
+if (draftButtons.length) {
+  const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+  const panel = document.getElementById("message-panel");
+  const title = document.getElementById("message-title");
+  const errorBox = document.getElementById("message-error");
+  const textBox = document.getElementById("message-text");
+  const copyButton = document.getElementById("message-copy");
+
+  function showPanel(customer, message, error) {
+    title.textContent = `Text for ${customer}`;
+    errorBox.textContent = error || "";
+    errorBox.hidden = !error;
+    textBox.value = message || "";
+    textBox.hidden = Boolean(error);
+    copyButton.hidden = Boolean(error);
+    panel.hidden = false;
+    panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  for (const button of draftButtons) {
+    button.addEventListener("click", async () => {
+      const label = button.textContent;
+      button.disabled = true;
+      button.textContent = "Writing...";
+      try {
+        const response = await fetch(button.dataset.url, {
+          method: "POST",
+          headers: { "X-CSRFToken": csrfToken },
+        });
+        let data = {};
+        try {
+          data = await response.json();
+        } catch (err) {
+          data = { error: "Something went wrong drafting the message. Refresh and try again." };
+        }
+        showPanel(button.dataset.customer, data.message, data.error);
+      } catch (err) {
+        showPanel(button.dataset.customer, "", "Could not reach the server. Check your connection.");
+      } finally {
+        button.disabled = false;
+        button.textContent = label;
+      }
+    });
+  }
+
+  copyButton.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(textBox.value);
+      copyButton.textContent = "Copied";
+    } catch (err) {
+      textBox.select();
+      copyButton.textContent = "Press Ctrl+C";
+    }
+    setTimeout(() => (copyButton.textContent = "Copy"), 1500);
+  });
+
+  document.getElementById("message-close").addEventListener("click", () => {
+    panel.hidden = true;
+  });
+}

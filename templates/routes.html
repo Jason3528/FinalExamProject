@@ -23,6 +23,7 @@
 
   {% if located_count %}
     <form method="post" action="{{ url_for('plan_route_page') }}" class="inline-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <input type="hidden" name="date" value="{{ selected_date }}">
       <div>
         <label for="start_time">Start time</label>
@@ -70,6 +71,7 @@
             <th>Arrive</th>
             <th>Leave</th>
             <th>Quote</th>
+            <th>Message</th>
           </tr>
         </thead>
         <tbody>
@@ -78,6 +80,7 @@
             <td colspan="4">Leave home base</td>
             <td></td>
             <td>{{ route.start }}</td>
+            <td></td>
             <td></td>
           </tr>
           {% for stop in route.rows %}
@@ -90,6 +93,13 @@
               <td>{{ stop.arrive }}</td>
               <td>{{ stop.depart }}</td>
               <td>${{ '%.2f'|format(stop.quote_price) }}</td>
+              <td>
+                {% if stop.status == 'pending' %}
+                  <button type="button" class="button button-small button-secondary draft-message"
+                          data-url="{{ url_for('draft_message', job_id=stop.job_id) }}"
+                          data-customer="{{ stop.customer_name }}">Draft text</button>
+                {% endif %}
+              </td>
             </tr>
           {% endfor %}
           <tr class="route-end">
@@ -97,11 +107,20 @@
             <td colspan="3">Return to home base</td>
             <td>{{ route.return_drive }} min</td>
             <td>{{ route.finish }}</td>
-            <td colspan="2"></td>
+            <td colspan="3"></td>
           </tr>
         </tbody>
       </table>
     </div>
+
+    <section id="message-panel" class="message-panel" hidden>
+      <h2 id="message-title">Text message</h2>
+      <p id="message-error" class="flash flash-error" hidden></p>
+      <textarea id="message-text" rows="4" aria-label="Draft text message"></textarea>
+      <p class="muted">Review and edit before sending. AI-written drafts can contain mistakes.</p>
+      <button type="button" id="message-copy" class="button button-small">Copy</button>
+      <button type="button" id="message-close" class="button button-small button-secondary">Close</button>
+    </section>
   {% elif located_count %}
     <p class="muted">No route has been planned for this date yet.</p>
   {% endif %}
