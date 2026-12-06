@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Route | Route Planner{% endblock %}
+
+{% block content %}
+  <h1>Daily route</h1>
+
+  <form method="get" action="{{ url_for('route_planner') }}" class="inline-form">
+    <div>
+      <label for="route-date">Date</label>
+      <input type="date" id="route-date" name="date" value="{{ selected_date }}">
+    </div>
+    <button type="submit" class="button button-secondary">Show</button>
+  </form>
+
+  <p>
+    {{ located_count }} pending job{{ '' if located_count == 1 else 's' }} ready to route on this date.
+    {% if unlocated_count %}
+      {{ unlocated_count }} can't be routed because {{ 'it has' if unlocated_count == 1 else 'they have' }}
+      no location yet. <a href="{{ url_for('jobs') }}">Find locations on the Jobs page.</a>
+    {% endif %}
+  </p>
+
+  {% if located_count %}
+    <form method="post" action="{{ url_for('plan_route_page') }}" class="inline-form">
+      <input type="hidden" name="date" value="{{ selected_date }}">
+      <div>
+        <label for="start_time">Start time</label>
+        <input type="time" id="start_time" name="start_time" value="{{ start_time }}" required>
+      </div>
+      <button type="submit" class="button">{{ 'Re-plan route' if route else 'Plan route' }}</button>
+    </form>
+  {% endif %}
+
+  {% if route %}
+    {% if route.outdated %}
+      <div class="flash flash-warning">
+        The jobs for this date have changed since this route was planned. Re-plan to update it.
+      </div>
+    {% endif %}
+
+    <div class="stats">
+      <div class="stat"><span class="stat-value">{{ route.drive }}</span><span class="stat-label">Driving</span></div>
+      <div class="stat"><span class="stat-value">{{ route.miles }} mi</span><span class="stat-label">Distance</span></div>
+      <div class="stat"><span class="stat-value">{{ route.on_site }}</span><span class="stat-label">On site</span></div>
+      <div class="stat"><span class="stat-value">{{ route.finish }}</span><span class="stat-label">Back at base</span></div>
+      <div class="stat"><span class="stat-value">${{ '%.2f'|format(route.revenue) }}</span><span class="stat-label">Quoted revenue</span></div>
+      <div class="stat"><span class="stat-value">${{ '%.2f'|format(route.per_hour) }}</span><span class="stat-label">Revenue per hour</span></div>
+    </div>
+
+    {% if route.saved is not none %}
+      <p class="muted">
+        {% if route.saved > 0 %}
+          This order saves {{ route.saved }} min of driving compared with the order the jobs were entered.
+        {% else %}
+          The order the jobs were entered was already the shortest drive.
+        {% endif %}
+      </p>
+    {% endif %}
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Stop</th>
+            <th>Customer</th>
+            <th>Address</th>
+            <th>Service</th>
+            <th>Drive</th>
+            <th>Arrive</th>
+            <th>Leave</th>
+            <th>Quote</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="route-end">
+            <td></td>
+            <td colspan="4">Leave home base</td>
+            <td></td>
+            <td>{{ route.start }}</td>
+            <td></td>
+          </tr>
+          {% for stop in route.rows %}
+            <tr {% if stop.status == 'cancelled' %}class="cancelled"{% endif %}>
+              <td>{{ loop.index }}</td>
+              <td>{{ stop.customer_name }}</td>
+              <td>{{ stop.address }}</td>
+              <td>{{ stop.service_type }}{% if stop.status != 'pending' %}<br><span class="muted">{{ stop.status }}</span>{% endif %}</td>
+              <td>{{ stop.drive }} min</td>
+              <td>{{ stop.arrive }}</td>
+              <td>{{ stop.depart }}</td>
+              <td>${{ '%.2f'|format(stop.quote_price) }}</td>
+            </tr>
+          {% endfor %}
+          <tr class="route-end">
+            <td></td>
+            <td colspan="3">Return to home base</td>
+            <td>{{ route.return_drive }} min</td>
+            <td>{{ route.finish }}</td>
+            <td colspan="2"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  {% elif located_count %}
+    <p class="muted">No route has been planned for this date yet.</p>
+  {% endif %}
+{% endblock %}

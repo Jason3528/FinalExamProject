@@ -29,6 +29,8 @@ CREATE TABLE IF NOT EXISTS routes (
     route_date TEXT NOT NULL,
     total_distance_km REAL,
     total_drive_minutes REAL,
+    start_time TEXT,
+    baseline_drive_minutes REAL,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 

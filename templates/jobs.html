@@ -3,9 +3,27 @@
 {% block title %}Jobs | Route Planner{% endblock %}
 
 {% block content %}
+  {% macro service_cell(job) %}
+    {{ job.service_type }}, {{ '{:,.0f}'.format(job.lawn_sqft) }} sq ft
+    {% if job.addon_labels %}<br><span class="muted">{{ job.addon_labels }}</span>{% endif %}
+  {% endmacro %}
+
+  {% macro status_form(job) %}
+    <form method="post" action="{{ url_for('update_status', job_id=job.id) }}" class="status-form">
+      <select name="status" aria-label="Status">
+        {% for s in statuses %}
+          <option value="{{ s }}" {% if job.status == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="button button-small">Update</button>
+    </form>
+  {% endmacro %}
+
   <h1>Jobs</h1>
 
-  {% if jobs %}
+  <h2>Active jobs <span class="count">{{ active|length }}</span></h2>
+
+  {% if active %}
     <div class="table-wrap">
       <table>
         <thead>
@@ -21,15 +39,12 @@
           </tr>
         </thead>
         <tbody>
-          {% for job in jobs %}
+          {% for job in active %}
             <tr>
               <td>{{ job.scheduled_date }}</td>
               <td>{{ job.customer_name }}</td>
               <td>{{ job.address }}</td>
-              <td>
-                {{ job.service_type }}, {{ '{:,.0f}'.format(job.lawn_sqft) }} sq ft
-                {% if job.addon_labels %}<br><span class="muted">{{ job.addon_labels }}</span>{% endif %}
-              </td>
+              <td>{{ service_cell(job) }}</td>
               <td>${{ '%.2f'|format(job.quote_price) }}</td>
               <td>{{ job.duration_minutes }} min</td>
               <td>
@@ -41,22 +56,64 @@
                   </form>
                 {% endif %}
               </td>
-              <td>
-                <form method="post" action="{{ url_for('update_status', job_id=job.id) }}" class="status-form">
-                  <select name="status" aria-label="Status">
-                    {% for s in statuses %}
-                      <option value="{{ s }}" {% if job.status == s %}selected{% endif %}>{{ s }}</option>
-                    {% endfor %}
-                  </select>
-                  <button type="submit" class="button button-small">Update</button>
-                </form>
-              </td>
+              <td>{{ status_form(job) }}</td>
             </tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
   {% else %}
-    <p>No jobs yet. <a href="{{ url_for('new_job') }}">Add your first job.</a></p>
+    <p>No active jobs. <a href="{{ url_for('new_job') }}">Add a job.</a></p>
   {% endif %}
+
+  <details class="archive">
+    <summary>Completed and cancelled <span class="count">{{ archived|length }}</span></summary>
+
+    {% if archived %}
+      {% if cancelled_count %}
+        <form method="post" action="{{ url_for('delete_cancelled') }}" class="archive-actions"
+              data-confirm="Delete all {{ cancelled_count }} cancelled job(s)? This can't be undone.">
+          <button type="submit" class="button button-small button-danger">
+            Delete all cancelled ({{ cancelled_count }})
+          </button>
+        </form>
+      {% endif %}
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Customer</th>
+              <th>Address</th>
+              <th>Service</th>
+              <th>Quote</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for job in archived %}
+              <tr>
+                <td>{{ job.scheduled_date }}</td>
+                <td>{{ job.customer_name }}</td>
+                <td>{{ job.address }}</td>
+                <td>{{ service_cell(job) }}</td>
+                <td>${{ '%.2f'|format(job.quote_price) }}</td>
+                <td>{{ status_form(job) }}</td>
+                <td>
+                  <form method="post" action="{{ url_for('delete_job', job_id=job.id) }}"
+                        data-confirm="Delete this job for {{ job.customer_name }}? This can't be undone.">
+                    <button type="submit" class="button button-small button-danger">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="muted">Nothing here yet. Jobs you mark completed or cancelled move to this list.</p>
+    {% endif %}
+  </details>
 {% endblock %}
