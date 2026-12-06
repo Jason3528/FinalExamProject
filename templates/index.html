@@ -1,12 +1,52 @@
 {% extends "base.html" %}
 
-{% block title %}Home | Route Planner{% endblock %}
+{% block title %}Route Planner{% endblock %}
+
+{% block hero %}
+  <section class="hero">
+    <div class="hero-inner">
+    <div>
+      <h1>Quote the job, plan the route, text the customer.</h1>
+      <p class="lede">
+        Route Planner prices each lawn job from its size, puts the day's stops in the
+        shortest driving order, and drafts the arrival-time text for every customer.
+      </p>
+      <p class="hero-actions">
+        <a class="button" href="{{ url_for('new_job') }}">Add a job</a>
+        <a class="button button-secondary" href="{{ url_for('route_planner') }}">Plan a route</a>
+      </p>
+    </div>
+
+    <aside class="sample" aria-label="Example route">
+      <p class="sample-title">An example day</p>
+      <ol class="sample-stops">
+        <li><span class="time">8:00 AM</span><span>Leave the shop</span></li>
+        <li><span class="time">8:12 AM</span><span>Weekly mow, 9,000 sq ft<br><span class="muted">Quote $45.90, 46 min on site</span></span></li>
+        <li><span class="time">9:07 AM</span><span>One-time mow with edging, 6,000 sq ft<br><span class="muted">Quote $51.00, 44 min on site</span></span></li>
+        <li><span class="time">10:05 AM</span><span>One-time mow with leaf cleanup, 4,000 sq ft<br><span class="muted">Quote $64.00, 56 min on site</span></span></li>
+      </ol>
+      <p class="sample-note">Shorter drive than the order the jobs were entered.</p>
+    </aside>
+    </div>
+  </section>
+{% endblock %}
 
 {% block content %}
-  <h1>Quote lawn jobs and plan the day's route</h1>
-  <p>Enter a job, get a price and time estimate right away, and keep every customer's work in one place.</p>
-  <p>
-    <a class="button" href="{{ url_for('new_job') }}">Add a job</a>
-    <a class="button button-secondary" href="{{ url_for('jobs') }}">View jobs</a>
-  </p>
+
+
+  <h2>How a day works</h2>
+  <ol class="steps">
+    <li>
+      <h3>Quote the job</h3>
+      <p>Enter the lawn size and extras. The price and time estimate update as you type.</p>
+    </li>
+    <li>
+      <h3>Plan the route</h3>
+      <p>Pick a day and get the shortest driving order, arrival times, and revenue per hour.</p>
+    </li>
+    <li>
+      <h3>Text the customer</h3>
+      <p>Draft a message with the arrival window, review it, and copy it into your phone.</p>
+    </li>
+  </ol>
 {% endblock %}

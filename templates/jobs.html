@@ -5,12 +5,13 @@
 {% block content %}
   {% macro service_cell(job) %}
     {{ job.service_type }}, {{ '{:,.0f}'.format(job.lawn_sqft) }} sq ft
+    {% if job.overgrown %}<br><span class="muted">Overgrown</span>{% endif %}
     {% if job.addon_labels %}<br><span class="muted">{{ job.addon_labels }}</span>{% endif %}
   {% endmacro %}
 
   {% macro status_form(job) %}
     <form method="post" action="{{ url_for('update_status', job_id=job.id) }}" class="status-form">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <select name="status" aria-label="Status">
         {% for s in statuses %}
           <option value="{{ s }}" {% if job.status == s %}selected{% endif %}>{{ s }}</option>
@@ -20,13 +21,16 @@
     </form>
   {% endmacro %}
 
-  <h1>Jobs</h1>
+  <header class="page-head">
+    <h1>Jobs</h1>
+    <p class="lede">Active jobs are still to do. Jobs you mark completed or cancelled move to the list at the bottom.</p>
+  </header>
 
   <h2>Active jobs <span class="count">{{ active|length }}</span></h2>
 
   {% if active %}
     <div class="table-wrap">
-      <table>
+      <table class="responsive-table">
         <thead>
           <tr>
             <th>Date</th>
@@ -42,30 +46,33 @@
         <tbody>
           {% for job in active %}
             <tr>
-              <td>{{ job.scheduled_date }}</td>
-              <td>{{ job.customer_name }}</td>
-              <td>{{ job.address }}</td>
-              <td>{{ service_cell(job) }}</td>
-              <td>${{ '%.2f'|format(job.quote_price) }}</td>
-              <td>{{ job.duration_minutes }} min</td>
-              <td>
+              <td data-label="Date">{{ job.scheduled_date }}</td>
+              <td data-label="Customer">{{ job.customer_name }}</td>
+              <td data-label="Address">{{ job.address }}</td>
+              <td data-label="Service"><span>{{ service_cell(job) }}</span></td>
+              <td data-label="Quote">${{ '%.2f'|format(job.quote_price) }}</td>
+              <td data-label="Est. time">{{ job.duration_minutes }} min</td>
+              <td data-label="Location">
                 {% if job.latitude is not none %}
                   <span class="badge">Located</span>
                 {% else %}
                   <form method="post" action="{{ url_for('locate_job', job_id=job.id) }}">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button type="submit" class="button button-small button-secondary">Find location</button>
                   </form>
                 {% endif %}
               </td>
-              <td>{{ status_form(job) }}</td>
+              <td data-label="Status">{{ status_form(job) }}</td>
             </tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
   {% else %}
-    <p>No active jobs. <a href="{{ url_for('new_job') }}">Add a job.</a></p>
+    <div class="panel">
+      <p>No active jobs yet. Add one to get a quote and start building a route.</p>
+      <a class="button" href="{{ url_for('new_job') }}">Add a job</a>
+    </div>
   {% endif %}
 
   <details class="archive">
@@ -75,7 +82,7 @@
       {% if cancelled_count %}
         <form method="post" action="{{ url_for('delete_cancelled') }}" class="archive-actions"
               data-confirm="Delete all {{ cancelled_count }} cancelled job(s)? This can't be undone.">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button type="submit" class="button button-small button-danger">
             Delete all cancelled ({{ cancelled_count }})
           </button>
@@ -83,7 +90,7 @@
       {% endif %}
 
       <div class="table-wrap">
-        <table>
+        <table class="responsive-table">
           <thead>
             <tr>
               <th>Date</th>
@@ -98,16 +105,19 @@
           <tbody>
             {% for job in archived %}
               <tr>
-                <td>{{ job.scheduled_date }}</td>
-                <td>{{ job.customer_name }}</td>
-                <td>{{ job.address }}</td>
-                <td>{{ service_cell(job) }}</td>
-                <td>${{ '%.2f'|format(job.quote_price) }}</td>
-                <td>{{ status_form(job) }}</td>
+                <td data-label="Date">{{ job.scheduled_date }}</td>
+                <td data-label="Customer">{{ job.customer_name }}</td>
+                <td data-label="Address">{{ job.address }}</td>
+                <td data-label="Service"><span>{{ service_cell(job) }}</span></td>
+                <td data-label="Quote">${{ '%.2f'|format(job.quote_price) }}</td>
+                <td data-label="Status">
+                  <span class="pill pill-{{ job.status }}">{{ job.status }}</span>
+                  {{ status_form(job) }}
+                </td>
                 <td>
                   <form method="post" action="{{ url_for('delete_job', job_id=job.id) }}"
                         data-confirm="Delete this job for {{ job.customer_name }}? This can't be undone.">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button type="submit" class="button button-small button-danger">Delete</button>
                   </form>
                 </td>
@@ -117,7 +127,7 @@
         </table>
       </div>
     {% else %}
-      <p class="muted">Nothing here yet. Jobs you mark completed or cancelled move to this list.</p>
+      <p class="muted">Nothing here yet.</p>
     {% endif %}
   </details>
 {% endblock %}

@@ -9,13 +9,25 @@
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="{{ url_for('index') }}">Route Planner</a>
-    <nav>
-      <a href="{{ url_for('new_job') }}">New job</a>
-      <a href="{{ url_for('jobs') }}">Jobs</a>
-      <a href="{{ url_for('route_planner') }}">Route</a>
-    </nav>
+    <div class="header-inner">
+      <a class="brand" href="{{ url_for('index') }}">
+        <svg class="brand-mark" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+          <circle cx="5.5" cy="18.5" r="2.7" fill="currentColor"/>
+          <circle cx="18.5" cy="5.5" r="2.7" fill="currentColor"/>
+          <path d="M5.5 15.8C5.5 9.5 18.5 14.5 18.5 8.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span>Route Planner</span>
+      </a>
+      <nav aria-label="Main">
+        {% set page = request.endpoint %}
+        <a href="{{ url_for('new_job') }}" {% if page == 'new_job' %}class="active" aria-current="page"{% endif %}>New job</a>
+        <a href="{{ url_for('jobs') }}" {% if page == 'jobs' %}class="active" aria-current="page"{% endif %}>Jobs</a>
+        <a href="{{ url_for('route_planner') }}" {% if page == 'route_planner' %}class="active" aria-current="page"{% endif %}>Route</a>
+      </nav>
+    </div>
   </header>
+
+  {% block hero %}{% endblock %}
 
   <main class="container">
     {% with messages = get_flashed_messages(with_categories=true) %}
@@ -28,7 +40,7 @@
   </main>
 
   <footer class="site-footer">
-    <p>Home Service Route Planner</p>
+    <p>Route Planner for lawn care crews</p>
   </footer>
 
   <script src="{{ url_for('static', filename='js/main.js') }}"></script>

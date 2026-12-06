@@ -3,6 +3,9 @@
 {% block title %}Error | Route Planner{% endblock %}
 
 {% block content %}
-  <h1>{{ message }}</h1>
-  <p><a class="button" href="{{ url_for('index') }}">Back to home</a></p>
+  <div class="error-page">
+    <h1>{{ message }}</h1>
+    <p>Nothing was changed. You can head back and try again.</p>
+    <p><a class="button" href="{{ url_for('index') }}">Back to home</a></p>
+  </div>
 {% endblock %}

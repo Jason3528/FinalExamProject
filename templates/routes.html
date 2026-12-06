@@ -3,14 +3,17 @@
 {% block title %}Route | Route Planner{% endblock %}
 
 {% block content %}
-  <h1>Daily route</h1>
+  <header class="page-head">
+    <h1>Daily route</h1>
+    <p class="lede">Pick a day to get the shortest driving order for its jobs, with arrival times and revenue per hour.</p>
+  </header>
 
   <form method="get" action="{{ url_for('route_planner') }}" class="inline-form">
     <div>
       <label for="route-date">Date</label>
       <input type="date" id="route-date" name="date" value="{{ selected_date }}">
     </div>
-    <button type="submit" class="button button-secondary">Show</button>
+    <button type="submit" class="button button-secondary">Show day</button>
   </form>
 
   <p>
@@ -23,7 +26,7 @@
 
   {% if located_count %}
     <form method="post" action="{{ url_for('plan_route_page') }}" class="inline-form">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <input type="hidden" name="date" value="{{ selected_date }}">
       <div>
         <label for="start_time">Start time</label>
@@ -60,7 +63,7 @@
     {% endif %}
 
     <div class="table-wrap">
-      <table>
+      <table class="responsive-table">
         <thead>
           <tr>
             <th>Stop</th>
@@ -79,20 +82,22 @@
             <td></td>
             <td colspan="4">Leave home base</td>
             <td></td>
-            <td>{{ route.start }}</td>
+            <td data-label="Leave">{{ route.start }}</td>
             <td></td>
             <td></td>
           </tr>
           {% for stop in route.rows %}
             <tr {% if stop.status == 'cancelled' %}class="cancelled"{% endif %}>
-              <td>{{ loop.index }}</td>
-              <td>{{ stop.customer_name }}</td>
-              <td>{{ stop.address }}</td>
-              <td>{{ stop.service_type }}{% if stop.status != 'pending' %}<br><span class="muted">{{ stop.status }}</span>{% endif %}</td>
-              <td>{{ stop.drive }} min</td>
-              <td>{{ stop.arrive }}</td>
-              <td>{{ stop.depart }}</td>
-              <td>${{ '%.2f'|format(stop.quote_price) }}</td>
+              <td data-label="Stop">{{ loop.index }}</td>
+              <td data-label="Customer">{{ stop.customer_name }}</td>
+              <td data-label="Address">{{ stop.address }}</td>
+              <td data-label="Service">
+                <span>{{ stop.service_type }}{% if stop.status != 'pending' %}<br><span class="muted">{{ stop.status }}</span>{% endif %}</span>
+              </td>
+              <td data-label="Drive">{{ stop.drive }} min</td>
+              <td data-label="Arrive">{{ stop.arrive }}</td>
+              <td data-label="Leave">{{ stop.depart }}</td>
+              <td data-label="Quote">${{ '%.2f'|format(stop.quote_price) }}</td>
               <td>
                 {% if stop.status == 'pending' %}
                   <button type="button" class="button button-small button-secondary draft-message"
@@ -105,15 +110,17 @@
           <tr class="route-end">
             <td></td>
             <td colspan="3">Return to home base</td>
-            <td>{{ route.return_drive }} min</td>
-            <td>{{ route.finish }}</td>
-            <td colspan="3"></td>
+            <td data-label="Drive">{{ route.return_drive }} min</td>
+            <td data-label="Arrive">{{ route.finish }}</td>
+            <td></td>
+            <td></td>
+            <td></td>
           </tr>
         </tbody>
       </table>
     </div>
 
-    <section id="message-panel" class="message-panel" hidden>
+    <section id="message-panel" class="message-panel panel" hidden>
       <h2 id="message-title">Text message</h2>
       <p id="message-error" class="flash flash-error" hidden></p>
       <textarea id="message-text" rows="4" aria-label="Draft text message"></textarea>
@@ -123,5 +130,10 @@
     </section>
   {% elif located_count %}
     <p class="muted">No route has been planned for this date yet.</p>
+  {% else %}
+    <div class="panel">
+      <p>No jobs are scheduled for this date. Add a job, or pick another day.</p>
+      <a class="button" href="{{ url_for('new_job') }}">Add a job</a>
+    </div>
   {% endif %}
 {% endblock %}

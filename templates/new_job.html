@@ -3,9 +3,13 @@
 {% block title %}New job | Route Planner{% endblock %}
 
 {% block content %}
-  <h1>New job</h1>
+  <header class="page-head">
+    <h1>New job</h1>
+    <p class="lede">Fill in the details and the quote updates as you type.</p>
+  </header>
 
   <div class="job-layout">
+    <div class="panel">
     <form id="job-form" method="post" action="{{ url_for('new_job') }}" novalidate>
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <div class="field">
@@ -78,8 +82,9 @@
 
       <button type="submit" class="button">Save job</button>
     </form>
+    </div>
 
-    <aside class="quote-panel" aria-live="polite">
+    <aside class="quote-panel panel" aria-live="polite">
       <h2>Quote</h2>
       <p id="quote-empty">Enter a lawn size to see the price.</p>
       <ul id="quote-lines" class="quote-lines"></ul>
