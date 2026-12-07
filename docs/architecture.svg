@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 620" width="1000" height="620" font-family="Segoe UI, system-ui, -apple-system, Roboto, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#14231d"/>
+    </marker>
+  </defs>
+
+  <rect width="1000" height="620" fill="#ffffff"/>
+  <text x="500" y="34" text-anchor="middle" font-size="22" font-weight="700" fill="#14231d">Route Planner: how the pieces fit together</text>
+
+  <!-- Presentation tier -->
+  <rect x="20" y="60" width="220" height="440" rx="8" fill="#e3eee1" stroke="#1c6b47" stroke-width="2"/>
+  <text x="130" y="90" text-anchor="middle" font-size="17" font-weight="700" fill="#14231d">Presentation tier</text>
+  <text x="130" y="110" text-anchor="middle" font-size="13" fill="#3f5148">Browser (computer or phone)</text>
+
+  <rect x="36" y="130" width="188" height="86" rx="6" fill="#fff" stroke="#9fb5a6"/>
+  <text x="130" y="154" text-anchor="middle" font-size="14" font-weight="600" fill="#14231d">HTML pages</text>
+  <text x="130" y="174" text-anchor="middle" font-size="12.5" fill="#3f5148">Jinja templates with a</text>
+  <text x="130" y="192" text-anchor="middle" font-size="12.5" fill="#3f5148">shared base layout</text>
+
+  <rect x="36" y="228" width="188" height="86" rx="6" fill="#fff" stroke="#9fb5a6"/>
+  <text x="130" y="252" text-anchor="middle" font-size="14" font-weight="600" fill="#14231d">style.css</text>
+  <text x="130" y="272" text-anchor="middle" font-size="12.5" fill="#3f5148">Colors, type, and the</text>
+  <text x="130" y="290" text-anchor="middle" font-size="12.5" fill="#3f5148">phone layout</text>
+
+  <rect x="36" y="326" width="188" height="110" rx="6" fill="#fff" stroke="#9fb5a6"/>
+  <text x="130" y="350" text-anchor="middle" font-size="14" font-weight="600" fill="#14231d">main.js</text>
+  <text x="130" y="370" text-anchor="middle" font-size="12.5" fill="#3f5148">Form validation, live quote,</text>
+  <text x="130" y="388" text-anchor="middle" font-size="12.5" fill="#3f5148">draft-text button. Talks only</text>
+  <text x="130" y="406" text-anchor="middle" font-size="12.5" fill="#3f5148">to Flask, never to outside</text>
+  <text x="130" y="424" text-anchor="middle" font-size="12.5" fill="#3f5148">services.</text>
+
+  <!-- Application tier -->
+  <rect x="340" y="60" width="320" height="440" rx="8" fill="#fdf1dc" stroke="#e8731a" stroke-width="2"/>
+  <text x="500" y="90" text-anchor="middle" font-size="17" font-weight="700" fill="#14231d">Application tier</text>
+  <text x="500" y="110" text-anchor="middle" font-size="13" fill="#5a4a2c">Flask (app.py) in Python</text>
+
+  <rect x="356" y="128" width="288" height="52" rx="6" fill="#fff" stroke="#d9b27a"/>
+  <text x="500" y="150" text-anchor="middle" font-size="14" font-weight="600" fill="#14231d">Routes, CSRF check, security headers</text>
+  <text x="500" y="168" text-anchor="middle" font-size="12.5" fill="#5a4a2c">Input validation and friendly errors</text>
+
+  <rect x="356" y="190" width="288" height="52" rx="6" fill="#fff" stroke="#d9b27a"/>
+  <text x="500" y="212" text-anchor="middle" font-size="14" font-weight="600" fill="#14231d">pricing.py</text>
+  <text x="500" y="230" text-anchor="middle" font-size="12.5" fill="#5a4a2c">Quote price and time on site</text>
+
+  <rect x="356" y="252" width="288" height="52" rx="6" fill="#fff" stroke="#d9b27a"/>
+  <text x="500" y="274" text-anchor="middle" font-size="14" font-weight="600" fill="#14231d">routing.py</text>
+  <text x="500" y="292" text-anchor="middle" font-size="12.5" fill="#5a4a2c">Best stop order, arrival times</text>
+
+  <rect x="356" y="314" width="288" height="52" rx="6" fill="#fff" stroke="#d9b27a"/>
+  <text x="500" y="336" text-anchor="middle" font-size="14" font-weight="600" fill="#14231d">geocoding.py</text>
+  <text x="500" y="354" text-anchor="middle" font-size="12.5" fill="#5a4a2c">Address to latitude and longitude</text>
+
+  <rect x="356" y="376" width="288" height="52" rx="6" fill="#fff" stroke="#d9b27a"/>
+  <text x="500" y="398" text-anchor="middle" font-size="14" font-weight="600" fill="#14231d">ai_messages.py</text>
+  <text x="500" y="416" text-anchor="middle" font-size="12.5" fill="#5a4a2c">Customer text and wording check</text>
+
+  <rect x="356" y="438" width="288" height="48" rx="6" fill="#fff" stroke="#d9b27a"/>
+  <text x="500" y="460" text-anchor="middle" font-size="14" font-weight="600" fill="#14231d">db.py</text>
+  <text x="500" y="477" text-anchor="middle" font-size="12.5" fill="#5a4a2c">Opens SQLite, creates tables</text>
+
+  <!-- Environment variables -->
+  <rect x="340" y="534" width="320" height="56" rx="8" fill="#fff" stroke="#14231d" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="500" y="558" text-anchor="middle" font-size="14" font-weight="600" fill="#14231d">.env (not in GitHub)</text>
+  <text x="500" y="577" text-anchor="middle" font-size="12.5" fill="#3f5148">Secret key and API keys, loaded at startup</text>
+  <line x1="500" y1="534" x2="500" y2="502" stroke="#14231d" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Data tier -->
+  <rect x="760" y="60" width="220" height="190" rx="8" fill="#e3eee1" stroke="#1c6b47" stroke-width="2"/>
+  <text x="870" y="90" text-anchor="middle" font-size="17" font-weight="700" fill="#14231d">Data tier</text>
+  <text x="870" y="110" text-anchor="middle" font-size="13" fill="#3f5148">SQLite file (routes.db)</text>
+  <rect x="776" y="128" width="188" height="108" rx="6" fill="#fff" stroke="#9fb5a6"/>
+  <text x="870" y="154" text-anchor="middle" font-size="13.5" fill="#14231d">customers</text>
+  <text x="870" y="176" text-anchor="middle" font-size="13.5" fill="#14231d">jobs</text>
+  <text x="870" y="198" text-anchor="middle" font-size="13.5" fill="#14231d">routes</text>
+  <text x="870" y="220" text-anchor="middle" font-size="13.5" fill="#14231d">route_stops</text>
+
+  <!-- External services -->
+  <rect x="760" y="290" width="220" height="300" rx="8" fill="#f3f6f4" stroke="#586a61" stroke-width="2" stroke-dasharray="8 5"/>
+  <text x="870" y="320" text-anchor="middle" font-size="17" font-weight="700" fill="#14231d">Outside services</text>
+  <text x="870" y="340" text-anchor="middle" font-size="13" fill="#3f5148">Called by Flask only</text>
+
+  <rect x="776" y="358" width="188" height="56" rx="6" fill="#fff" stroke="#9aa9a1"/>
+  <text x="870" y="381" text-anchor="middle" font-size="13.5" font-weight="600" fill="#14231d">HeiGIT geocoding</text>
+  <text x="870" y="400" text-anchor="middle" font-size="12" fill="#3f5148">Finds the address</text>
+
+  <rect x="776" y="424" width="188" height="56" rx="6" fill="#fff" stroke="#9aa9a1"/>
+  <text x="870" y="447" text-anchor="middle" font-size="13.5" font-weight="600" fill="#14231d">HeiGIT matrix</text>
+  <text x="870" y="466" text-anchor="middle" font-size="12" fill="#3f5148">Drive times between stops</text>
+
+  <rect x="776" y="490" width="188" height="86" rx="6" fill="#fff" stroke="#9aa9a1"/>
+  <text x="870" y="513" text-anchor="middle" font-size="13.5" font-weight="600" fill="#14231d">AI text drafts</text>
+  <text x="870" y="532" text-anchor="middle" font-size="12" fill="#3f5148">Class key service hands back</text>
+  <text x="870" y="549" text-anchor="middle" font-size="12" fill="#3f5148">the key, then the OpenAI</text>
+  <text x="870" y="566" text-anchor="middle" font-size="12" fill="#3f5148">model writes the draft</text>
+
+  <!-- Arrows: browser <-> Flask -->
+  <line x1="244" y1="190" x2="336" y2="190" stroke="#14231d" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="290" y="180" text-anchor="middle" font-size="12" fill="#14231d">request</text>
+  <line x1="336" y1="270" x2="244" y2="270" stroke="#14231d" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="290" y="260" text-anchor="middle" font-size="12" fill="#14231d">page or JSON</text>
+
+  <!-- Arrow: Flask <-> SQLite -->
+  <line x1="664" y1="160" x2="756" y2="160" stroke="#14231d" stroke-width="2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="710" y="148" text-anchor="middle" font-size="12" fill="#14231d">SQL</text>
+
+  <!-- Arrow: Flask <-> outside services -->
+  <line x1="664" y1="420" x2="756" y2="420" stroke="#14231d" stroke-width="2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="710" y="408" text-anchor="middle" font-size="12" fill="#14231d">HTTPS</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTphYmRjNjMxMy03YWIwLTQ5MTItODA5Ni0yOWE0OTcyZTlkZGEAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaMaoDDcqR7699rv1iKqKhLAAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpmMjk3OGM2NS00OTZmLTRjMDUtODMzNy1kNmFkYmEzYzQ3ODNscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoTE9JBw428GyARdpZWSgIvgAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggIZQzxQZ8ppQ+a73eR4Bv1FC3sZUUiy/unCiHXghnPTSkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaKxUvsWilZ37/rhjNgR3BKEAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIGFk1kNozmnxOrBPTd/QZmt++Yj7Nj0HdP7wgvbD5OgZZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GSEdZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmFiZGM2MzEzLTdhYjAtNDkxMi04MDk2LTI5YTQ5NzJlOWRkYS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjg1NDA0NGJkLWM3ODAtNGEzNy1hNmNkLTNkNjcyOGExNDRjOXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCAhlDPFBnymlD5rvd5HgG/UULexlRSLL+6cKIdeCGc9NKJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggiVe8C6y1eAKdSa5G36FeFSfvXSwT4iJfaYw7i7Zb3saiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggNsZPP55N0Gsc/FIYrjXCkkW8NW4GHFWOMSdZnV35V550Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQCB+jYs1kGLzaJYNrxMWMjTw9+iJT+7EcwHovUVemEq8pcp/YteqeEPPfDuqgskKfKRa4nf5vMmO+9et0IbvRsI=</c2pa:manifest></metadata></svg>
